@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arena Peluang: Tribute Distrik 12</title>
+<style>
+:root{--gold:#e8b84a;--vio:#3b1d5e;--coal:#1d1b1a;--moss:#425c38;--fire:#e4572e;--paper:#f6efe0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--vio),var(--coal) 60%);color:var(--paper);font:16px/1.5 "Trebuchet MS",sans-serif;display:flex;flex-direction:column;align-items:center}
+h1,h2,h3{font-family:Georgia,serif;margin:0 0 8px;color:var(--gold)}
+header h1{font-size:18px;margin:0 auto 0 0}
+button{font:inherit;border:2px solid var(--gold);background:var(--vio);color:#fff;border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer;transition:transform .1s}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.4}
+canvas{width:min(900px,100vw,calc((100vh - 270px)*4/3));min-width:min(100vw,360px);aspect-ratio:4/3;border:2px solid var(--gold);touch-action:none}
+header{width:calc(100% - 16px);max-width:900px;margin:8px 0 6px;background:#f3e6c8;color:#213b34;border-radius:14px;border-bottom:4px solid #c9622f;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.bar h1{font-size:clamp(16px,4.5vw,22px);line-height:1.2;margin:0;color:#213b34}
+.bar small{display:block;font:12px "Trebuchet MS",sans-serif;color:#6d5a3d}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{background:transparent;border-color:#213b34;color:#213b34}
+nav #bg{background:#213b34;color:#f3e6c8}
+nav #br{border-color:#a93f24;color:#a93f24}
+#hud{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;background:#213b34;color:#f3e6c8;font-size:13px}
+#hud span{background:#ffffff1a;border-radius:20px;padding:1px 10px}
+@media(max-width:520px){.bar small,#bg b{display:none}.bar{gap:6px;padding:6px 8px}nav button{padding:6px 9px}}
+.x{position:sticky;top:0;float:right;margin:0 0 8px 8px;width:42px;padding:0;background:#a93f24;border-color:#f3e6c8}
+#joy{width:110px;height:110px;border-radius:50%;border:2px solid var(--gold);background:#0006;position:relative;touch-action:none;flex:none}
+#knob{width:46px;height:46px;border-radius:50%;background:var(--fire);position:absolute;left:30px;top:30px;pointer-events:none}
+footer{display:flex;gap:16px;align-items:center;padding:8px;max-width:900px}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:12px;z-index:2}
+#g{z-index:3}
+.card{background:var(--coal);border:2px solid var(--gold);border-radius:14px;padding:18px;width:100%;max-width:620px;max-height:92vh;overflow:auto;animation:pop .3s}
+@keyframes pop{from{opacity:0;transform:translateY(20px)}}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.fb{background:#fff1;border-left:5px solid var(--fire);padding:8px 12px}
+textarea{width:100%;min-height:60px;font:inherit}
+</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-label="Lambang Arena Peluang"><path d="M20 2 36 11v18L20 38 4 29V11Z" fill="#3b1d5e" stroke="#e8b84a" stroke-width="3"/><path d="M20 7c9 9 3 11 0 13-5-3-5-7 0-13Z" fill="#e4572e"/><rect x="13" y="21" width="14" height="12" rx="3" fill="#e8b84a"/><g fill="#1d1b1a"><circle cx="17" cy="24" r="1.5"/><circle cx="20" cy="27" r="1.5"/><circle cx="23" cy="30" r="1.5"/></g></svg>
+<h1>Arena Peluang<small>Petualangan matematika Distrik 12</small></h1>
+<nav><button id="bg" aria-label="Buku Panduan">📖<b> Panduan</b></button><button id="bm" aria-label="Suara">🔊</button><button id="br" aria-label="Reset progres">↺</button></nav>
+</div>
+<div id="hud"></div>
+</header>
+<canvas id="c" width="640" height="480"></canvas>
+<footer><div id="joy"><div id="knob"></div></div><div>Gerak: joystick, WASD, atau tombol panah. Dekati tanda ★ untuk berinteraksi.</div></footer>
+<div class="ov" id="m"><div class="card" id="mc"></div></div>
+<div class="ov" id="g"><div class="card"><button class="x" aria-label="Tutup" onclick="document.getElementById('g').style.display='none'">✕</button>
+<h2>Buku Panduan / Materi Ajar</h2>
+<h3>1. Ruang sampel</h3><p>S adalah himpunan semua hasil yang mungkin; n(S) banyaknya anggota S. Koin: S={A,G}, n(S)=2. Dua dadu: n(S)=6×6=36. k koin: n(S)=2ᵏ.</p>
+<h3>2. Titik sampel dan kejadian</h3><p>Titik sampel adalah tiap anggota S. Kejadian A adalah himpunan bagian dari S; n(A) banyaknya anggotanya. Dadu, A = mata genap = {2,4,6}, n(A)=3.</p>
+<h3>3. Nilai peluang</h3><p>P(A)=n(A)/n(S), dengan 0 ≤ P(A) ≤ 1 (hasil harus sama mungkin). Contoh: P(genap)=3/6=1/2. Peluang komplemen: P(A′)=1−P(A). Memilih r dari n benda tanpa urutan: C(n,r)=n!/(r!(n−r)!).</p>
+<h3>4. Frekuensi harapan</h3><p>E(A)=P(A)×N, dengan N banyaknya percobaan. Dadu 60 kali, harapan mata genap = 1/2×60 = 30. Ini perkiraan, bukan kepastian.</p>
+<button id="gx">Tutup panduan</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+if(!window.THREE){alert("Three.js gagal dimuat. Periksa koneksi internet lalu muat ulang.")}
+const $=id=>document.getElementById(id),cv=$("c");
+const KEY="arenaPeluang",blank=()=>({unlocked:0,best:0,stars:0,badges:[],snap:{},note:""});
+let save=blank();
+try{save=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const TOPIC={ss:"Ruang sampel",ev:"Titik sampel & kejadian",pa:"Nilai peluang",fh:"Frekuensi harapan"};
+/* Format soal: [topik, soal, [jawaban benar, 4 pengecoh], petunjuk, pembahasan] */
+const PRACTICE=[
+["ss","Dua dadu dilempar bersama. n(S) = …",["36","12","18","30","64"],"Kalikan banyak hasil tiap dadu.","Dadu 1 punya 6 hasil, dadu 2 punya 6 hasil. n(S)=6×6=36."],
+["ss","Tiga koin dilempar bersama. n(S) = …",["8","3","6","9","16"],"Tiap koin punya 2 hasil.","n(S)=2×2×2=8."],
+["ss","Satu dadu dan satu koin dilempar. n(S) = …",["12","8","6","36","2"],"Gunakan aturan perkalian.","n(S)=6×2=12."],
+["ev","Sebuah dadu dilempar. n(A) untuk muncul bilangan prima = …",["3","1","2","4","5"],"1 bukan prima.","A={2,3,5}, jadi n(A)=3."],
+["ev","Dua dadu dilempar. n(A) untuk jumlah mata 7 = …",["6","4","5","7","36"],"Daftar pasangan (a,b).","(1,6),(2,5),(3,4),(4,3),(5,2),(6,1): n(A)=6."],
+["ev","Kartu bernomor 1–20. n(A) untuk nomor kelipatan 3 = …",["6","3","5","7","9"],"Tulis kelipatan 3 sampai 20.","A={3,6,9,12,15,18}, n(A)=6."],
+["pa","Kantong berisi 4 bola merah dan 6 biru. P(merah) = …",["2/5","2/3","3/5","1/4","1/10"],"n(S) adalah seluruh bola.","P=n(A)/n(S)=4/10=2/5."],
+["pa","Dua dadu dilempar. P(jumlah 9) = …",["1/9","1/12","5/36","1/6","1/4"],"Cari pasangan berjumlah 9.","(3,6),(4,5),(5,4),(6,3): 4/36=1/9."],
+["pa","Tiga koin dilempar. P(tepat dua angka) = …",["3/8","1/8","1/4","1/2","2/3"],"n(S)=8.","A={AAG,AGA,GAA}, P=3/8."],
+["fh","Koin dilempar 100 kali. Harapan muncul angka = …",["50","25","40","75","100"],"E=P×N.","E=1/2×100=50."],
+["fh","Dadu dilempar 180 kali. Harapan mata lebih dari 4 = …",["60","30","36","90","120"],"Mata lebih dari 4: 5 dan 6.","P=2/6=1/3, E=1/3×180=60."],
+["fh","Dua dadu dilempar 72 kali. Harapan jumlah 7 = …",["12","6","7","18","36"],"Hitung P(jumlah 7) dulu.","P=6/36=1/6, E=1/6×72=12."]];
+const ARENA=[
+["pa","Peluang aman tiap jalur: Tebing 5/8, Sungai 3/5, Gua 7/12, Ladang 4/7, Rawa 1/2. Jalur paling aman?",["Tebing","Sungai","Gua","Ladang","Rawa"],"Ubah ke desimal.","5/8=0,625; 3/5=0,600; 7/12≈0,583; 4/7≈0,571; 1/2=0,500."],
+["fh","Peluang hujan tiap malam 0,35. Dalam 20 malam, harapan banyak malam tanpa hujan = …",["13","7","12","14","15"],"Pakai komplemen.","P(tidak hujan)=1−0,35=0,65. E=0,65×20=13."],
+["pa","Ada 5 beri aman dan 3 beri beracun. Diambil 2 sekaligus. P(keduanya aman) = …",["5/14","25/64","5/8","3/28","1/4"],"Gunakan kombinasi.","C(5,2)/C(8,2)=10/28=5/14."]];
+const DUEL=[
+["pa","Dua dadu dilempar. P(jumlah habis dibagi 4) = …",["1/4","1/3","1/6","5/36","2/9"],"Jumlahnya 4, 8, atau 12.","Banyak pasangan: 3+5+1=9. P=9/36=1/4."],
+["fh","Jika percobaan dua dadu itu dilakukan 120 kali, harapan jumlah habis dibagi 4 = …",["30","20","27","36","40"],"E=P×N dengan P=1/4.","E=1/4×120=30."],
+["fh","Peluang kenamu 0,8 dengan 25 panah. Rival 0,7 dengan 30 panah. Berdasarkan harapan kena sasaran…",["Rival unggul 1","Kamu unggul 1","Keduanya sama","Rival unggul 5","Kamu unggul 5"],"Hitung E masing-masing.","Kamu: 0,8×25=20. Rival: 0,7×30=21. Rival unggul 1, jadi peluang tinggi saja belum cukup."],
+["fh","Kartu 1–30 diambil lalu dikembalikan, 90 kali. Harapan terambil bilangan prima = …",["30","10","27","33","45"],"Ada 10 prima sampai 30.","P=10/30=1/3, E=1/3×90=30."]];
+
+/* ---------- Audio sintetis ---------- */
+let ac,master,muted=false,beat=0;
+const TUNE=[294,440,392,349,330,262,294,0,220,262,349,330,392,330,294,0];
+function tone(f,d,type="sine",vol=.15,slide){
+ if(!ac)return;const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;
+ o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d)}
+function audio(){
+ if(ac){ac.resume();return}
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ ac=new A();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);
+ setInterval(()=>{const f=TUNE[beat++%TUNE.length];if(f){tone(f,1.1,"triangle",.035);if(beat%4===1)tone(f/2,2,"sine",.025)}},560)}
+const sfx={click:()=>tone(600,.07,"square",.05),good:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*90)),bad:()=>tone(220,.4,"sawtooth",.08,110),arrow:()=>tone(1200,.3,"sawtooth",.07,200)};
+document.addEventListener("pointerdown",audio);
+document.addEventListener("click",e=>{if(e.target.closest("button"))sfx.click()});
+$("bm").onclick=()=>{audio();muted=!muted;if(master)master.gain.value=muted?0:1;$("bm").textContent=muted?"🔇":"🔊"};
+$("bg").onclick=()=>$("g").style.display="flex";
+$("gx").onclick=()=>$("g").style.display="none";
+$("br").onclick=()=>{if(confirm("Hapus seluruh progres?")){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+
+/* ---------- Dialog, soal, skor ---------- */
+let stage=0,score=0,shield=5,streak=0,stat={},busy=true,items=[],time=45,phase=0,quick=false,qi=0,missed=false,hold=false;
+function modal(html,buttons=["Lanjut"]){
+ busy=true;keys={};
+ return new Promise((res,rej)=>{
+  $("mc").innerHTML='<button class="x" aria-label="Tutup">✕</button>'+html+"<div></div>";const box=$("mc").lastChild;
+  $("mc").firstChild.onclick=()=>{$("m").style.display="none";rej("tutup")};
+  buttons.forEach((b,i)=>{const e=document.createElement("button");e.textContent=b;e.className="opt";e.onclick=()=>{$("m").style.display="none";res(i)};box.appendChild(e)});
+  $("m").style.display="flex";$("mc").scrollTop=0})}
+async function say(who,lines){for(const l of lines)await modal(`<h3>${who}</h3><p>${l}</p>`)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function quiz(list,target){
+ while(qi<list.length){
+  const n=qi;
+  const [t,q,opts,hint,why]=list[n],order=[0,1,2,3,4].sort(()=>Math.random()-.5);
+  let showHint=false;
+  stat[t]=stat[t]||[0,0];
+  for(;;){
+   const labels=order.map((o,i)=>"ABCDE"[i]+". "+opts[o]);
+   const c=await modal(`<small>Soal ${n+1}/${list.length}, ${TOPIC[t]}</small><h3>${q}</h3>${showHint?`<p class="fb">Petunjuk: ${hint}</p>`:""}`,labels.concat("💡 Lihat petunjuk"));
+   if(c===5){showHint=true;continue}
+   const ok=order[c]===0;
+   sfx.arrow();arrows.push({x0:P.x,y0:P.y-30,x1:target[0]+(ok?0:55),y1:target[1]-(ok?0:40),t:0,ok});
+   await wait(800);
+   if(ok){
+    sfx.good();streak++;const first=!missed,gain=(first?100:50)*Math.min(streak,5);score+=gain;
+    stat[t][1]++;if(first)stat[t][0]++;qi++;missed=false;
+    await modal(`<h2>Tepat sasaran! ${streak>1?streak+"x Combo 🔥":""}</h2><p>+${gain} poin</p><p class="fb">${why}</p>`);break}
+   sfx.bad();missed=true;streak=0;shield=Math.max(0,shield-1);showHint=true;
+   await modal(`<h2>Panah meleset</h2><p class="fb"><b>Langkah penyelesaian:</b> ${why}</p><p>Pahami langkahnya, lalu coba lagi.</p>`,["Coba lagi"]);
+   if(!shield){await modal("<h2>Pulihkan energi</h2><p>Ingat: tentukan S, hitung n(S) dan n(A), lalu P(A)=n(A)/n(S) dan E(A)=P(A)×N. Kamu boleh membuka Buku Panduan sebelum lanjut.</p>",["Sudah saya pelajari, pulihkan"]).catch(()=>{});shield=3}
+  }
+ }
+}
+
+/* ---------- Adegan ---------- */
+const P={x:320,y:420,moving:false};
+const NAMES=["Alun-alun Distrik 12","Kereta Capitol","Pusat Latihan","Launch Room","Cornucopia","Perkemahan Malam","Rintangan Arena","Duel Puncak"];
+const START=[[320,430],[80,380],[320,440],[100,420],[320,450],[100,420],[80,420],[160,420]];
+const SOLID=[
+ [[200,90,240,100],[60,230,70,40]],
+ [[0,0,640,150],[250,250,140,70],[200,150,14,60],[430,370,14,110]],
+ [[455,80,50,90],[60,200,100,30]],
+ [[290,90,60,100]],
+ [[0,0,280,80],[360,0,280,80],[250,195,140,75]],
+ [[0,0,640,110],[300,255,50,30],[130,200,24,30],[500,300,24,30]],
+ [[0,0,640,110],[200,260,80,45],[390,180,70,45],[330,370,24,30],[555,140,8,40]],
+ [[0,0,640,80],[250,160,140,75]]];
+let patrols=[],ally={x:50,y:440};
+const GOAL=[[320,215],[455,300],[320,360],[200,260],[320,20],[300,330],[540,170],[200,350]];
+function goal(){
+ if(stage===3&&phase)return[320,215];
+ if(stage===4)return items.length<3?null:GOAL[4];
+ if(stage===7&&phase)return[560,420];
+ return GOAL[stage]}
+function begin(s){
+ stage=s;phase=0;qi=0;missed=false;hold=false;items=[];time=45;[P.x,P.y]=START[s];ally={x:P.x-30,y:P.y};
+ patrols=[{x:60,y:170,vx:90,vy:0},{x:560,y:310,vx:-105,vy:0},{x:170,y:370,vx:80,vy:0}];
+ save.unlocked=Math.max(save.unlocked,s);save.snap[s]={score,stat:JSON.parse(JSON.stringify(stat))};store()}
+async function next(){begin(stage+1);await intro()}
+async function intro(){
+ const t=["Berjalanlah ke Panggung Pengundian.","Temui Mentor di dekat Meja Strategi.","Berdirilah di garis tembak.","Dengarkan Mentor sebelum masuk tabung.","Ambil Botol Air, Ransel Medis, dan Busur & Panah. Hindari patroli, lalu lari ke Hutan Utara sebelum 45 detik habis.","Temui Sekutu di dekat api unggun.","Bersama Sekutu, periksa papan jalur di timur laut.","Hadapi Tribute Rival dalam duel taktik. Panah hanya mengenai papan sasaran."][stage];
+ await modal(`<h2>${NAMES[stage]}</h2><p>${t}</p>`,["Mulai"]).catch(()=>{});busy=false}
+async function interact(){
+ try{await act()}catch(e){if(e!=="tutup")throw e;hold=true;busy=false}}
+async function act(){
+ busy=true;
+ if(stage===0){
+  await say("Petugas Pengundian",["Nama yang terpilih tahun ini… <b>kamu</b>, dari Distrik 12!","Semoga hitunganmu selalu tepat!"]);await next()}
+ else if(stage===1){
+  await say("Mentor",["Di arena, orang yang menebak akan tersesat. Orang yang menghitung akan bertahan.","<b>Ruang sampel S</b> memuat semua hasil yang mungkin, dan n(S) banyaknya. Lempar dua koin: S={AA,AG,GA,GG}, n(S)=4."]);
+  await say("Mentor",["Tiap anggota S disebut <b>titik sampel</b>. <b>Kejadian A</b> adalah kumpulan titik sampel yang kita cari. Minimal satu angka: A={AA,AG,GA}, n(A)=3."]);await next()}
+ else if(stage===2){
+  await say("Mentor",["Bekal latihan: P(A)=n(A)/n(S) mengukur kemungkinan. E(A)=P(A)×N memperkirakan banyak kemunculan dalam N percobaan.","Ada 12 sasaran, 3 untuk tiap sub-materi. Bidik dengan menjawab."]);
+  await quiz(PRACTICE,[480,125]);await next()}
+ else if(stage===3&&!phase){
+  await say("Mentor",["Nasihatku: bandingkan peluang sebelum bergerak. <b>P(A)=n(A)/n(S)</b>, nilainya 0 sampai 1. Peti aman 3 dari 12 berarti P=1/4.","<b>E(A)=P(A)×N</b>. Jika kamu membuka 20 peti serupa (peluang tetap 1/4), harapannya 5 peti aman. Harapan bukan jaminan.","Tabung sudah terbuka. Naiklah."]);
+  phase=1;busy=false}
+ else if(stage===3){await next()}
+ else if(stage===4){
+  quick=time>=20;await modal(`<h2>Kamu lolos ke Hutan Utara</h2><p>Sisa waktu ${Math.ceil(time)} detik.</p>`).catch(()=>{});score+=Math.ceil(time)*5;await next()}
+ else if(stage===5){
+  await say("Sekutu",["Aku di pihakmu. Dari 10 hari pengamatan, 7 hari ada air di hulu. Perkiraan peluangnya 7/10 (peluang empiris).","Untuk 30 hari, harapannya 0,7×30=21 hari ada air. Tetap siapkan cadangan untuk sisanya.","Kalau mencari “minimal satu”, sering lebih mudah memakai 1−P(tidak sama sekali)."]);await next()}
+ else if(stage===6){
+  await say("Sekutu",["Papan ini menunjukkan data jalur dan sumber daya. Kita hitung sebelum melangkah."]);
+  await quiz(ARENA,[560,130]);await next()}
+ else if(!phase){
+  await say("Tribute Rival",["Kita selesaikan dengan taktik. Siapa paling cermat menghitung, dia yang menyalakan suar."]);
+  await quiz(DUEL,[470,330]);phase=1;
+  await say("Tribute Rival",["Hitunganmu lebih tajam. Aku mengakui kemenanganmu. Nyalakan suarnya!"]);busy=false}
+ else await victory()
+}
+async function victory(){
+ sfx.good();flare=true;await wait(2200);
+ let f=0,n=0;for(const k in stat){f+=stat[k][0];n+=stat[k][1]}
+ const acc=n?f/n:0,stars=acc>=.85?3:acc>=.6?2:1,perfect=k=>stat[k]&&stat[k][0]===stat[k][1];
+ const badges=["Tribute Strategis"];
+ if(perfect("ss")&&perfect("ev"))badges.push("Master Ruang Sampel");
+ if(perfect("fh"))badges.push("Ahli Frekuensi Harapan");
+ if(quick&&acc>=.6)badges.push("Cepat & Tepat");
+ save.best=Math.max(save.best,score);save.stars=Math.max(save.stars,stars);save.badges=[...new Set(save.badges.concat(badges))];store();
+ const rows=Object.keys(TOPIC).map(k=>{const s=stat[k]||[0,0];return`<li>${TOPIC[k]}: ${s[0]}/${s[1]} benar pada percobaan pertama${s[1]&&s[0]/s[1]<.75?" (perlu diulang)":""}</li>`}).join("");
+ const done=modal(`<h2>Suar kemenangan menyala! ${"★".repeat(stars)}${"☆".repeat(3-stars)}</h2><p>Skor ${score}, terbaik ${save.best}<br>Lencana: 🏅 ${badges.join(", 🏅 ")}</p><h3>Refleksi pembelajaran</h3><ul>${rows}</ul><p>1. Apa beda n(S) dan n(A)?<br>2. Mengapa frekuensi harapan bukan kepastian?<br>3. Sub-materi mana yang masih sulit, dan apa rencanamu?</p><textarea id="note" aria-label="Jawaban refleksi" placeholder="Tulis jawaban refleksimu"></textarea>`,["Simpan refleksi & kembali ke menu"]);
+ $("note").value=save.note;$("note").oninput=e=>{save.note=e.target.value;store()};
+ await done.catch(()=>{});menu()}
+async function menu(){
+ flare=false;score=0;stat={};begin(0);
+ const stages=NAMES.slice(0,save.unlocked+1).map((n,i)=>`${i+1}. ${n}`);
+ const c=await modal(`<h2>Arena Peluang: Tribute Distrik 12</h2><h3>Tujuan pembelajaran</h3><p>Setelah bermain, kamu mampu:<br>1. Menentukan ruang sampel S dan n(S).<br>2. Menentukan titik sampel, kejadian A, dan n(A).<br>3. Menghitung P(A)=n(A)/n(S).<br>4. Menghitung dan menafsirkan E(A)=P(A)×N.</p><p>Skor terbaik ${save.best}, bintang ${save.stars}/3<br>Lencana: ${save.badges.join(", ")||"belum ada"}</p><p>Pilih tahap yang sudah terbuka:</p>`,stages).catch(()=>0);
+ const s=save.snap[c]||{score:0,stat:{}};
+ score=s.score;stat=JSON.parse(JSON.stringify(s.stat));shield=5;streak=0;quick=false;begin(c);await intro()}
+
+/* ---------- Kontrol & tabrakan ---------- */
+let keys={},jx=0,jy=0,jid=null,flare=false;
+addEventListener("keydown",e=>{if(busy)return;keys[e.key.toLowerCase()]=1;if(e.key.startsWith("Arrow"))e.preventDefault()});
+addEventListener("keyup",e=>delete keys[e.key.toLowerCase()]);
+addEventListener("blur",()=>keys={});
+const joy=$("joy");
+function stick(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-55)/40,dy=(e.clientY-r.top-55)/40;const l=Math.max(1,Math.hypot(dx,dy));jx=dx/l;jy=dy/l;$("knob").style.transform=`translate(${jx*32}px,${jy*32}px)`}
+joy.onpointerdown=e=>{jid=e.pointerId;joy.setPointerCapture(jid);stick(e)};
+joy.onpointermove=e=>{if(e.pointerId===jid)stick(e)};
+joy.onpointerup=joy.onpointercancel=()=>{jid=null;jx=jy=0;$("knob").style.transform=""};
+const blocked=(px,py)=>px<12||px>628||py<10||py>472||SOLID[stage].some(([a,b,w,h])=>px+10>a&&px-10<a+w&&py+3>b&&py-9<b+h);
+function move(o,dx,dy){let ok=true;if(!blocked(o.x+dx,o.y))o.x+=dx;else ok=false;if(!blocked(o.x,o.y+dy))o.y+=dy;else ok=false;return ok}
+const ITEMS=[["Botol Air",120,250],["Ransel Medis",520,240],["Busur & Panah",320,305]];
+function update(dt){
+ if(busy||$("g").style.display==="flex"){P.moving=false;return}
+ let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+jx,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+jy;
+ const l=Math.max(1,Math.hypot(dx,dy));dx/=l;dy/=l;P.moving=Math.hypot(dx,dy)>.1;move(P,dx*125*dt,dy*125*dt);
+ if(stage===6){const ax=P.x-ally.x,ay=P.y-ally.y,d=Math.hypot(ax,ay);if(d>45)move(ally,ax/d*115*dt,ay/d*115*dt)}
+ if(stage===4){
+  time-=dt;
+  for(const p of patrols){if(!move(p,p.vx*dt,p.vy*dt))p.vx*=-1;
+   if(Math.hypot(p.x-P.x,p.y-P.y)<24){sfx.bad();time-=5;[P.x,P.y]=START[4]}}
+  for(const [n,a,b] of ITEMS)if(!items.includes(n)&&Math.hypot(a-P.x,b-P.y)<26){items.push(n);sfx.good()}
+  if(time<=0){begin(4);modal("<h2>Waktu habis</h2><p>Tidak apa-apa. Amati pola patroli, lalu susun rute lagi.</p>",["Ulangi lari"]).catch(()=>{}).then(()=>busy=false);return}
+ }
+ const g=goal();if(!g||Math.hypot(g[0]-P.x,g[1]-P.y)>=28)hold=false;
+ else if(!hold){jx=jy=0;interact()}
+}
+
+/* ---------- Grafis 3D (Three.js r128) ---------- */
+const V=(a,y,b)=>new THREE.Vector3(a-320,y,b-240);
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(640,480,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const cam=new THREE.PerspectiveCamera(48,4/3,1,2500),cache={};
+let S,key="",actors=[],pickups=[],star,dust,fires=[],flames=[],sparks=[],arrows=[];
+function tex(c,kind,rx,ry){
+ const k=c+kind+rx+ry;if(cache[k])return cache[k];
+ const e=document.createElement("canvas");e.width=e.height=128;const g=e.getContext("2d");g.fillStyle=c;g.fillRect(0,0,128,128);
+ for(let i=0;i<900;i++){g.fillStyle=i%2?"#ffffff14":"#00000022";g.fillRect(Math.random()*128,Math.random()*128,kind==="wood"?18:3,kind==="wood"?1:3)}
+ g.strokeStyle="#0007";g.lineWidth=2;
+ if(kind==="wood")for(let i=0;i<4;i++){g.strokeRect(0,i*32,128,32);g.strokeRect((i*53)%128,i*32,1,32)}
+ if(kind==="stone")for(let i=0;i<4;i++)for(let j=-1;j<3;j++)g.strokeRect(j*64+(i%2)*32,i*32,64,32);
+ if(kind==="metal"){g.strokeRect(3,3,122,122);g.fillStyle="#ddd8";for(const a of[12,116])for(const b of[12,116])g.fillRect(a-3,b-3,6,6)}
+ const t=new THREE.CanvasTexture(e);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return cache[k]=t}
+function mat(c,rough=.8,metal=0,kind,rx=1,ry=1,glow){
+ const k=[c,rough,metal,kind,rx,ry,glow].join();
+ return cache[k]||(cache[k]=new THREE.MeshStandardMaterial({color:kind?"#fff":c,map:kind?tex(c,kind,rx,ry):null,roughness:rough,metalness:metal,emissive:glow?c:"#000",emissiveIntensity:glow||0,flatShading:true}))}
+const wood=(r=1,s=1)=>mat("#8a5a32",.8,0,"wood",r,s),steel=mat("#b8bec8",.3,.7),gold=mat("#e8b84a",.3,.8),stone=mat("#7d7a74",.95,0,"stone"),skin=mat("#d9a57b",.7),dark=mat("#26242b",.9);
+function mesh(geo,m,p=S){const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function block(a,b,w,d,h,m,z=0){const o=mesh(new THREE.BoxGeometry(w,h,d),m);o.position.copy(V(a+w/2,z+h/2,b+d/2));return o}
+function cyl(a,b,r1,r2,h,m,z=0){const o=mesh(new THREE.CylinderGeometry(r1,r2,h,14),m);o.position.copy(V(a,z+h/2,b));return o}
+function ball(a,b,r,m,z){const o=mesh(new THREE.IcosahedronGeometry(r,1),m);o.position.copy(V(a,z,b));return o}
+function lamp(a,b,z,c="#ffb347"){ball(a,b,6,mat(c,.5,0,0,1,1,1),z);const l=new THREE.PointLight(c,.9,220,2);l.position.copy(V(a,z,b+12));S.add(l)}
+function label(t,a,b,z,p=S){
+ const e=document.createElement("canvas");e.width=512;e.height=64;const g=e.getContext("2d");g.font="bold 34px sans-serif";g.textAlign="center";
+ const w=g.measureText(t).width+24;g.fillStyle="#000a";g.fillRect(256-w/2,8,w,48);g.fillStyle="#ffe7a8";g.fillText(t,256,44);
+ const o=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(e),depthTest:false}));o.scale.set(160,20,1);o.renderOrder=9;
+ if(p===S)o.position.copy(V(a,z,b));else o.position.set(0,z,0);p.add(o)}
+function human(color,hair,name,pos,bow){
+ const g=new THREE.Group(),cloth=mat(color,.9),part=(geo,m,a,y,b,p=g)=>{const o=mesh(geo,m,p);o.position.set(a,y,b);return o};
+ const limb=(a,y,len,r,m,end)=>{const j=new THREE.Group();j.position.set(a,y,0);g.add(j);part(new THREE.CylinderGeometry(r,r*.8,len,8),m,0,-len/2,0,j);part(new THREE.BoxGeometry(r*2,r*1.5,r*2.6),end,0,-len,r*.4,j);return j};
+ const legs=[-5,5].map(a=>limb(a,24,22,4,dark,wood())),arms=[-12,12].map(a=>limb(a,44,18,3.2,cloth,skin));
+ part(new THREE.CylinderGeometry(10,7.5,23,10),cloth,0,35,0);part(new THREE.CylinderGeometry(8,8,3,10),wood(),0,25,0);
+ part(new THREE.SphereGeometry(8.5,16,12),skin,0,55,0);part(new THREE.SphereGeometry(9.3,16,8,0,7,0,1.4),mat(hair,.9),0,56,-1);
+ for(const a of[-3,3])part(new THREE.SphereGeometry(1.1,6,6),dark,a,56,8);
+ const gear=new THREE.Group();g.add(gear);part(new THREE.TorusGeometry(15,1.3,6,20,2.6),wood(),0,36,-11,gear).rotation.z=-1.3;part(new THREE.CylinderGeometry(3.5,3,22,8),gold,-5,40,-11,gear).rotation.z=.5;
+ label(name,0,0,74,g);S.add(g);actors.push({g,pos,gear,bow,legs,arms,t:0});g.position.copy(V(pos()[0],0,pos()[1]))}
+function tree(a,b){cyl(a,b,6,9,45,mat("#5a3a22",.95,0,"wood"));[[0,62,27],[-14,48,18],[15,50,19],[3,82,17]].forEach(([i,z,r],n)=>ball(a+i,b,r,mat(n%2?"#3d6334":"#2f4f2b",.9),z))}
+function target(a,b){cyl(a-14,b-6,3,3,34,wood());cyl(a+14,b-6,3,3,34,wood());
+ ["#eeeeee","#222222","#2b6cb0","#c53030","#e8b84a"].forEach((c,i)=>{const o=cyl(a,b+i,26-i*5,26-i*5,3,mat(c,.7,0,0,1,1,i>2?.4:0),30);o.rotation.x=Math.PI/2});
+ const l=new THREE.PointLight("#ffd166",.7,120);l.position.copy(V(a,45,b+30));S.add(l)}
+function horn(a,b){for(let i=0;i<11;i++){const o=mesh(new THREE.CylinderGeometry(14+i*3.2,11+i*3.2,13,18,1,i===10),i%3?steel:gold);o.rotation.z=-Math.PI/2;o.position.copy(V(a+i*12,12+i*3,b))}label("CORNUCOPIA",a+70,b,110)}
+function build(){
+ if(S)S.traverse(o=>{if(o.geometry&&!o.isSprite)o.geometry.dispose();if(o.isSprite){o.material.map.dispose();o.material.dispose()}});
+ S=new THREE.Scene();actors=[];pickups=[];fires=[];flames=[];
+ const night=stage===5,sky=["#9db4c4","#2a1538","#241f30","#1b212b","#8cc4e0","#0b1430","#9cc7c0","#e58a54"][stage];
+ S.background=new THREE.Color(sky);S.fog=new THREE.Fog(sky,600,1300);
+ S.add(new THREE.AmbientLight("#ffffff",night?.25:.5));
+ const sun=new THREE.DirectionalLight(night?"#8fa8ff":"#fff1d6",night?.35:.8);sun.position.set(180,420,220);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;
+ Object.assign(sun.shadow.camera,{left:-450,right:450,top:450,bottom:-450,far:1100});S.add(sun);
+ const f=[["#77705f","stone"],["#7c2d55","cloth"],["#8a6a48","wood"],["#4a5464","metal"],["#b49565","sand"],["#1d3526","grass"],["#426338","grass"],["#b49565","sand"]][stage];
+ const floor=mesh(new THREE.PlaneGeometry(1800,1800),mat(f[0],stage===3?.4:.9,stage===3?.5:0,f[1],18,18));floor.rotation.x=-Math.PI/2;
+ if(stage>3&&stage!==3){const tuft=new THREE.InstancedMesh(new THREE.ConeGeometry(2.5,11,4),mat(stage===4||stage===7?"#8a8a45":"#527a40",.9),500),d=new THREE.Object3D();
+  for(let i=0;i<500;i++){d.position.copy(V((i*83.7)%760-60,5,(i*47.3)%520));d.updateMatrix();tuft.setMatrixAt(i,d.matrix)}tuft.receiveShadow=true;S.add(tuft)}
+ const edge=[0,0,0,0,80,110,110,80][stage];
+ if(edge)for(let a=-120;a<780;a+=46){if(stage!==4||a<265||a>375){tree(a,edge-65);tree(a+20,edge-18)}if(a%92===18){tree(-70,a+130);tree(710,a+130)}}
+ const me=()=>[P.x,P.y];human("#556b2f","#3a2417","Kamu (D12)",me,()=>stage>4||items.includes("Busur & Panah"));
+ const npc=(c,h,n,a,b)=>human(c,h,n,()=>[a,b]);
+ if(stage===0){for(let a=0;a<640;a+=160){block(a+8,-10,125,60,100,mat("#6b5f58",.95,0,"stone",2,2));block(a,-14,141,68,12,dark,100);block(a+55,50,24,3,45,wood())}
+  block(200,90,240,100,26,wood(4,2));for(const a of[205,425])cyl(a,100,5,5,110,wood(),26);block(205,96,230,8,24,mat("#3b1d5e"),112);label("Panggung Pengundian",320,100,150);
+  human("#b83280","#e8b84a","Petugas",()=>[320,160]);actors[actors.length-1].base=26;
+  block(66,244,6,6,50,wood());block(120,244,6,6,50,wood());block(60,246,70,6,30,wood(),30);label("Info Distrik 12",95,250,76);npc("#7b6a52","#222222","Warga",120,380);npc("#5a6b73","#5a3a22","Warga",520,330)}
+ else if(stage===1){block(0,130,640,20,130,mat("#4a2358",.7,0,"wood",8,2));for(let a=20;a<620;a+=155){block(a,148,130,5,70,gold,40);block(a+6,150,118,5,58,mat("#79b8d8",.1,.3,0,1,1,.5),46);lamp(a+142,160,90)}
+  block(200,150,14,60,70,steel);block(430,370,14,110,40,steel);block(250,250,140,70,8,wood(2,1),28);for(const a of[256,376])for(const b of[256,308])block(a,b,8,8,28,wood());block(270,262,100,46,1,mat("#e9dcc0"),36);label("Meja Strategi",320,285,62);npc("#4a5568","#a0a0a0","Mentor",455,270)}
+ else if(stage===2){const wall=mat("#554c66",.9,0,"stone",8,2);block(-30,20,700,20,150,wall);block(-40,20,20,460,100,wall);block(660,20,20,460,100,wall);
+  for(const b of[60,190,320,440])for(const a of[-6,646]){cyl(a,b,11,14,130,stone);cyl(a,b,17,17,8,gold,130);lamp(a+(a<0?14:-14),b,95)}
+  for(const a of[120,320,520]){block(a-25,41,50,3,75,mat("#a93f24",.9),55);ball(a,46,9,gold,100)}
+  block(270,374,100,5,1,gold);target(480,155);target(300,70);target(180,70);label("Target",480,155,76);
+  block(60,200,100,30,10,wood(2,1));for(const a of[62,152])block(a,208,6,8,50,wood());block(60,208,100,8,6,wood(2,1),48);
+  for(let i=0;i<5;i++){const o=mesh(new THREE.TorusGeometry(17,1.5,6,18,2.6),wood());o.position.copy(V(72+i*19,30,220));o.rotation.z=-1.3;cyl(80+i*17,226,1,1,40,steel,10)}
+  label("Rak Latihan",110,215,78);npc("#4a5568","#a0a0a0","Mentor",210,400)}
+ else if(stage===3){block(-30,20,700,20,150,mat("#59647a",.4,.6,"metal",10,2));for(let a=40;a<640;a+=140)lamp(a,46,100,"#66eeff");
+  cyl(320,140,42,48,12,steel);cyl(320,140,40,40,8,steel,118);const glass=mesh(new THREE.CylinderGeometry(32,32,106,24,1,true),new THREE.MeshStandardMaterial({color:phase?"#66ffff":"#8a94a6",transparent:true,opacity:phase?.3:.85,metalness:.4,roughness:.1,side:2}));glass.position.copy(V(320,65,140));if(phase)lamp(320,140,70,"#66ffff");
+  label(phase?"LAUNCH TUBE: SIAP":"LAUNCH TUBE: TERKUNCI",320,140,155);npc("#4a5568","#a0a0a0","Mentor",150,270)}
+ else if(stage===4){horn(260,232);patrols.forEach((p,i)=>human("#e2e8f0","#333333","Patroli",()=>[patrols[i].x,patrols[i].y]));
+  for(const[n,a,b]of ITEMS){const g=new THREE.Group();g.position.copy(V(a,14,b));S.add(g);
+   if(n==="Botol Air"){mesh(new THREE.CylinderGeometry(7,7,22,12),mat("#3182ce",.1,.4),g);mesh(new THREE.CylinderGeometry(3,3,7,8),steel,g).position.y=14}
+   else if(n==="Ransel Medis"){mesh(new THREE.BoxGeometry(24,22,14),mat("#c53030"),g);mesh(new THREE.BoxGeometry(5,15,16),mat("#ffffff"),g);mesh(new THREE.BoxGeometry(15,5,16),mat("#ffffff"),g)}
+   else{mesh(new THREE.TorusGeometry(15,1.5,6,20,2.6),wood(),g).rotation.z=-1.3;mesh(new THREE.CylinderGeometry(1,1,34,6),gold,g).rotation.z=1.57}
+   label(n,0,0,28,g);pickups.push([n,g])}}
+ else if(stage===5){tree(142,215);tree(512,315);for(let i=0;i<8;i++)ball(325+Math.cos(i*.8)*24,270+Math.sin(i*.8)*16,6,stone,4);
+  for(const r of[.7,-.7]){const o=cyl(325,270,4,4,36,wood(),4);o.rotation.set(0,r,Math.PI/2)}
+  for(let i=0;i<7;i++)flames.push(mesh(new THREE.ConeGeometry(6,20,6),mat(i%2?"#ffd166":"#e4572e",.5,0,0,1,1,1)));
+  const l=new THREE.PointLight("#ff8c32",2,360,2);l.position.copy(V(325,40,270));l.castShadow=true;S.add(l);fires.push(l);label("Api Unggun",325,270,58);npc("#975a16","#111111","Sekutu",270,330)}
+ else if(stage===6){for(const[a,b,r]of[[225,283,26],[258,286,23],[425,202,31]])ball(a,b,r,stone,r*.6);tree(342,385);block(555,160,8,6,45,wood());block(525,162,70,6,30,wood(),40);label("Papan Jalur",560,165,86);human("#975a16","#111111","Sekutu",()=>[ally.x,ally.y])}
+ else{horn(260,198);target(470,360);label("Sasaran Rival",470,360,76);human("#2c7a7b","#8a3b12","Tribute Rival",()=>[540+Math.sin(Date.now()/700)*30,360],()=>true);cyl(560,435,12,18,22,steel);label("Suar",560,435,44);
+  if(flare){for(let i=0;i<60;i++)flames.push(ball(560,435,4,mat(i%2?"#ffd166":"#e4572e",.5,0,0,1,1,1),30));const l=new THREE.PointLight("#ff7b39",2.5,500);l.position.copy(V(560,150,435));S.add(l)}}
+ const sh=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5+Math.PI/2;sh[i?"lineTo":"moveTo"](Math.cos(a)*r,Math.sin(a)*r)}
+ star=mesh(new THREE.ExtrudeGeometry(sh,{depth:4,bevelEnabled:false}),mat("#ffd34d",.3,.5,0,1,1,.8));const sl=new THREE.PointLight("#ffd34d",1.2,130);star.add(sl);
+ const g=new THREE.BufferGeometry(),pts=[];for(let i=0;i<300;i++)pts.push(Math.random()*700-350,Math.random()*160,Math.random()*500-250);
+ g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));dust=new THREE.Points(g,new THREE.PointsMaterial({color:night?"#d9ff8a":"#fff1c4",size:2.2,transparent:true,opacity:.7}));S.add(dust)}
+function draw(dt){
+ const k=[stage,phase,flare].join(),T=Date.now(),eye=V((P.x-320)*.55+320,200,P.y+290);
+ if(k!==key){const jump=key.split(",")[0]!==String(stage);key=k;build();if(jump)cam.position.copy(eye)}
+ cam.position.lerp(eye,.1);cam.lookAt(cam.position.x,20,cam.position.z-330);
+ for(const a of actors){const[px,py]=a.pos(),n=V(px,a.base||0,py),dx=n.x-a.g.position.x,dz=n.z-a.g.position.z,walk=Math.hypot(dx,dz)>.2;
+  if(walk){const to=Math.atan2(dx,dz),d=Math.atan2(Math.sin(to-a.g.rotation.y),Math.cos(to-a.g.rotation.y));a.g.rotation.y+=d*.25;a.t+=dt*10}
+  const s=walk?Math.sin(a.t)*.7:0,idle=Math.sin(T/500)*.05;a.legs[0].rotation.x=s;a.legs[1].rotation.x=-s;a.arms[0].rotation.x=-s+idle;a.arms[1].rotation.x=s-idle;
+  a.g.position.copy(n);a.gear.visible=!!(a.bow&&a.bow())}
+ for(const[n,g]of pickups){g.visible=!items.includes(n);g.rotation.y+=dt;g.position.y=16+Math.sin(T/300)*3}
+ const goalAt=goal();star.visible=!!goalAt&&!flare;if(goalAt){star.position.copy(V(goalAt[0],90+Math.sin(T/250)*6,goalAt[1]));star.rotation.y+=dt*2}
+ dust.rotation.y=Math.sin(T/9000)*.2;dust.position.y=Math.sin(T/1500)*8;
+ for(const l of fires)l.intensity=1.8+Math.sin(T/70)*.3;
+ flames.forEach((o,i)=>{if(flare){const h=(T/4+i*29)%320;o.position.copy(V(560+Math.sin(i*7)*h/6,25+h,435+Math.cos(i*5)*h/9))}else{o.position.copy(V(325+Math.sin(T/110+i*2)*9,14+Math.sin(T/90+i)*5,270+Math.cos(i*3)*7));o.scale.y=1+Math.sin(T/60+i)*.35}})}
+function effects(dt){
+ for(const a of arrows){
+  if(!a.m||a.m.parent!==S){a.m=new THREE.Group();mesh(new THREE.CylinderGeometry(1,1,30,6),wood(),a.m).rotation.x=Math.PI/2;mesh(new THREE.ConeGeometry(3.5,9,8),steel,a.m).rotation.x=Math.PI/2;a.m.children[1].position.z=19;mesh(new THREE.BoxGeometry(8,1,7),mat("#e4572e"),a.m).position.z=-14;S.add(a.m)}
+  a.t+=dt*1.6;const t=Math.min(1,a.t),from=V(a.x0,38,a.y0+30),to=V(a.x1,a.ok?30:75,a.y1+(a.ok?35:70));
+  a.m.position.lerpVectors(from,to,t);a.m.position.y+=Math.sin(t*Math.PI)*18;a.m.lookAt(to);
+  if(a.t>=1){S.remove(a.m);if(a.ok)for(let i=0;i<24;i++){const m=mesh(new THREE.SphereGeometry(2,5,5),mat("#ffd166",.4,0,0,1,1,1));m.position.copy(to);sparks.push({m,v:new THREE.Vector3(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(160),l:.8})}}}
+ arrows=arrows.filter(a=>a.t<1);
+ for(const s of sparks){s.v.y-=220*dt;s.m.position.addScaledVector(s.v,dt);s.l-=dt;if(s.l<=0)S.remove(s.m)}
+ sparks=sparks.filter(s=>s.l>0)}
+let last=0,hud="";
+function loop(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw(dt);effects(dt);R.render(S,cam);
+ const h=[`${stage+1}/8 ${NAMES[stage]}`,`Skor ${score}`,`🛡️ ${shield}/5`,`🔥 ${streak}x`].concat(stage===4?`⏱ ${Math.ceil(Math.max(0,time))} dtk, suplai ${items.length}/3`:[]).map(v=>`<span>${v}</span>`).join("");
+ if(h!==hud)$("hud").innerHTML=hud=h;
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);menu();
+</script>
+</body>
+</html>
